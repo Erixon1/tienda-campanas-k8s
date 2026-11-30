@@ -1,0 +1,24 @@
+# Configuracion separada del codigo (misma imagen en cualquier entorno).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tienda-config
+  namespace: tienda
+data:
+  REDIS_URL: "redis://redis:6379/0"
+  STREAM_PEDIDOS: "pedidos"
+  GRUPO_CONSUMIDORES: "workers"
+  CACHE_TTL_SEGUNDOS: "15"
+---
+# Credenciales de demostracion. En la nube se reemplazan por AWS Secrets Manager.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: tienda-secret
+  namespace: tienda
+type: Opaque
+stringData:
+  POSTGRES_USER: "tienda"
+  POSTGRES_PASSWORD: "tienda-demo-2026"
+  POSTGRES_DB: "tienda"
+  DATABASE_URL: "postgresql://tienda:tienda-demo-2026@postgres:5432/tienda"

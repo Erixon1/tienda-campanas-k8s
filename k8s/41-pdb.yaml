@@ -1,0 +1,31 @@
+# Presupuesto de interrupcion: en un mantenimiento (drain de un nodo) siempre
+# queda al menos una replica de cada servicio atendiendo.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: catalogo-api
+  namespace: tienda
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: catalogo-api}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: pedidos-api
+  namespace: tienda
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: pedidos-api}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: gateway
+  namespace: tienda
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: gateway}

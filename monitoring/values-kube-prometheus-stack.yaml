@@ -1,0 +1,24 @@
+# Valores para el chart kube-prometheus-stack (Prometheus + Alertmanager + Grafana).
+grafana:
+  adminPassword: "tienda-demo"        # solo para el prototipo local
+  service:
+    type: NodePort
+    nodePort: 30030                    # http://localhost:3000
+prometheus:
+  service:
+    type: NodePort
+    nodePort: 30090                    # http://localhost:9090
+  prometheusSpec:
+    retention: 2d
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    # Descubrir ServiceMonitor y PrometheusRule de cualquier namespace.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+# En kind estos componentes no exponen metricas accesibles; se desactivan
+# para no generar alertas falsas.
+kubeEtcd: {enabled: false}
+kubeControllerManager: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeProxy: {enabled: false}

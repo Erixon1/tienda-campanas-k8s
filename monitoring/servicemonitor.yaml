@@ -1,0 +1,27 @@
+# Indica a Prometheus que recolecte /metrics de los tres servicios cada 15 s.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: tienda-apis
+  namespace: tienda
+spec:
+  selector:
+    matchExpressions:
+      - {key: app, operator: In, values: [pedidos-api, catalogo-api]}
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: tienda-worker
+  namespace: tienda
+spec:
+  selector:
+    matchLabels: {app: worker}
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 15s

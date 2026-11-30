@@ -1,0 +1,21 @@
+# OPCIONAL. Esta en una subcarpeta para que "kubectl apply -f k8s/" no lo incluya.
+# Alternativa al NodePort si el cluster ya tiene un controlador Ingress instalado
+# (ajusta ingressClassName al controlador disponible). Luego agrega
+# "127.0.0.1 tienda.local" al archivo hosts.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tienda
+  namespace: tienda
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: tienda.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: gateway
+                port: {number: 80}

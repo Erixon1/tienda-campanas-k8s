@@ -1,0 +1,31 @@
+# Simulador de compradores: trafico de un dia normal (5 visitas por segundo).
+# Usa la imagen del pedidos-api con otro comando. Mantiene vivos los paneles.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simulador-compras
+  namespace: tienda
+  labels: {app: simulador-compras}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: simulador-compras}
+  template:
+    metadata:
+      labels: {app: simulador-compras}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: simulador
+          image: tienda/pedidos-api:1.0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "simulador.py"]
+          env:
+            - {name: BASE_URL, value: "http://gateway"}
+            - {name: VISITAS_POR_SEGUNDO, value: "5"}
+            - {name: PROBABILIDAD_COMPRA, value: "0.05"}
+          resources:
+            requests: {cpu: 20m, memory: 48Mi}
+            limits: {cpu: 200m, memory: 96Mi}

@@ -1,0 +1,70 @@
+# Reglas de alerta. Se ven en Prometheus (http://localhost:9090/alerts) y llegan a Alertmanager.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: tienda-alertas
+  namespace: tienda
+spec:
+  groups:
+    - name: tienda.disponibilidad
+      rules:
+        - alert: ReplicasInsuficientes
+          expr: kube_deployment_status_replicas_available{namespace="tienda"} < kube_deployment_spec_replicas{namespace="tienda"}
+          for: 1m
+          labels: {severity: warning}
+          annotations:
+            summary: "{{ $labels.deployment }} tiene menos replicas disponibles que las solicitadas"
+            description: "Disponibles: {{ $value }}. Revisar Pods caidos o nodos no disponibles."
+        - alert: ServicioSinReplicas
+          expr: kube_deployment_status_replicas_available{namespace="tienda"} == 0
+          for: 30s
+          labels: {severity: critical}
+          annotations:
+            summary: "{{ $labels.deployment }} no tiene ninguna replica disponible"
+        - alert: NodoNoDisponible
+          expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+          for: 1m
+          labels: {severity: critical}
+          annotations:
+            summary: "El nodo {{ $labels.node }} no esta Ready"
+        - alert: ContenedorReiniciando
+          expr: increase(kube_pod_container_status_restarts_total{namespace="tienda"}[10m]) > 2
+          labels: {severity: warning}
+          annotations:
+            summary: "{{ $labels.pod }} se reinicio mas de 2 veces en 10 minutos"
+    - name: tienda.rendimiento
+      rules:
+        - alert: LatenciaAlta
+          expr: |
+            histogram_quantile(0.95, sum by (le, servicio) (
+              rate(http_request_duration_seconds_bucket{namespace="tienda",ruta=~"/api/.*"}[2m])
+            )) > 0.5
+          for: 2m
+          labels: {severity: warning}
+          annotations:
+            summary: "Latencia p95 de {{ $labels.servicio }} sobre 500 ms"
+            description: "p95 actual: {{ $value | humanizeDuration }}"
+        - alert: TasaDeErroresAlta
+          expr: |
+            sum by (servicio) (rate(http_requests_total{namespace="tienda",estado=~"5.."}[2m]))
+              / sum by (servicio) (rate(http_requests_total{namespace="tienda"}[2m])) > 0.05
+          for: 2m
+          labels: {severity: critical}
+          annotations:
+            summary: "{{ $labels.servicio }} responde con mas de 5 % de errores 5xx"
+        - alert: HPAEnElMaximo
+          expr: |
+            kube_horizontalpodautoscaler_status_current_replicas{namespace="tienda"}
+              >= kube_horizontalpodautoscaler_spec_max_replicas{namespace="tienda"}
+          for: 2m
+          labels: {severity: warning}
+          annotations:
+            summary: "El HPA {{ $labels.horizontalpodautoscaler }} llego a su maximo de replicas"
+            description: "Ya no puede escalar mas: evaluar subir maxReplicas o agregar nodos."
+        - alert: ColaDePedidosAtrasada
+          expr: max(tienda_cola_pendientes{namespace="tienda"}) > 500
+          for: 2m
+          labels: {severity: critical}
+          annotations:
+            summary: "Hay mas de 500 pedidos sin procesar"
+            description: "Los workers no alcanzan el ritmo de compra. Pendientes: {{ $value }}"

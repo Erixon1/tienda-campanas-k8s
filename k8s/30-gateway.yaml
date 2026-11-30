@@ -1,0 +1,183 @@
+# Puerta de entrada: nginx como proxy inverso (enruta por prefijo) y pagina web
+# de la tienda. Se expone fuera del cluster con un Service de tipo NodePort.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gateway-config
+  namespace: tienda
+data:
+  default.conf: |
+    upstream catalogo { server catalogo-api:8000; }
+    upstream pedidos  { server pedidos-api:8000; }
+    server {
+      listen 8080;
+      location = /healthz { return 200 "ok\n"; }
+      location /api/pedidos {
+        proxy_pass http://pedidos;
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 5s;
+      }
+      location /api/ {
+        proxy_pass http://catalogo;
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 5s;
+        # Reintento ante fallas transitorias de una replica (solo lecturas).
+        proxy_next_upstream error timeout http_502 http_503;
+      }
+      location / {
+        root /usr/share/nginx/html;
+        index index.html;
+      }
+    }
+  index.html: |
+    <!doctype html>
+    <html lang="es">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Tienda en campana</title>
+      <style>
+        body { font-family: system-ui, sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; color: #1c2733; }
+        h1 { font-size: 1.4rem; margin-bottom: 4px; }
+        small { color: #5b6876; }
+        #lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 20px; }
+        .p { border: 1px solid #cfd6dd; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+        .p b { font-size: 0.95rem; }
+        .oferta { color: #a3261c; font-weight: 600; font-size: 0.8rem; }
+        .precio { font-size: 1.1rem; font-weight: 700; }
+        .antes { text-decoration: line-through; color: #5b6876; font-size: 0.85rem; font-weight: 400; }
+        button { padding: 8px; border: 0; border-radius: 6px; background: #1f5f8b; color: #fff; cursor: pointer; font-size: 0.9rem; }
+        button:disabled { background: #9aa7b4; cursor: default; }
+        #estado { margin-top: 16px; padding: 12px; border-radius: 8px; background: #eef1f4; min-height: 1.2em; }
+        nav { margin-top: 16px; display: flex; gap: 8px; align-items: center; }
+      </style>
+    </head>
+    <body>
+      <h1>Tienda en campana</h1>
+      <small>Los 5 primeros productos son ofertas relampago con 50 unidades. Atendido por: <span id="pod">-</span></small>
+      <div id="estado">Elige un producto para comprar.</div>
+      <div id="lista"></div>
+      <nav>
+        <button id="ant">Anterior</button><span id="pag">1</span><button id="sig">Siguiente</button>
+      </nav>
+      <script>
+        let pagina = 1;
+        const el = (id) => document.getElementById(id);
+        const soles = (n) => 'S/ ' + n.toFixed(2);
+
+        async function cargar() {
+          try {
+            const r = await fetch('/api/productos?pagina=' + pagina);
+            if (!r.ok) throw new Error('Catalogo no disponible (' + r.status + ')');
+            const d = await r.json();
+            el('pod').textContent = d.atendido_por;
+            el('pag').textContent = pagina;
+            el('lista').replaceChildren(...d.productos.map((p) => {
+              const c = document.createElement('div');
+              c.className = 'p';
+              const nombre = document.createElement('b'); nombre.textContent = p.nombre;
+              const precio = document.createElement('span'); precio.className = 'precio';
+              precio.textContent = soles(p.precio_final) + ' ';
+              if (p.en_oferta) {
+                const antes = document.createElement('span'); antes.className = 'antes'; antes.textContent = soles(p.precio);
+                precio.append(antes);
+              }
+              const stock = document.createElement('small');
+              stock.textContent = p.stock > 0 ? 'Stock: ' + p.stock : 'Agotado';
+              const boton = document.createElement('button');
+              boton.textContent = 'Comprar'; boton.disabled = p.stock === 0;
+              boton.onclick = () => comprar(p);
+              if (p.en_oferta) { const o = document.createElement('span'); o.className = 'oferta'; o.textContent = 'OFERTA'; c.append(o); }
+              c.append(nombre, precio, stock, boton);
+              return c;
+            }));
+          } catch (e) { el('estado').textContent = e.message; }
+        }
+
+        async function comprar(p) {
+          el('estado').textContent = 'Enviando pedido de ' + p.nombre + '...';
+          try {
+            const r = await fetch('/api/pedidos', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ cliente: 'cliente-web', producto_id: p.id, cantidad: 1 }),
+            });
+            if (!r.ok) throw new Error('No se pudo registrar el pedido (' + r.status + ')');
+            const d = await r.json();
+            el('estado').textContent = 'Pedido ' + d.id.slice(0, 8) + ' en cola (recibido por ' + d.atendido_por + ')...';
+            for (let i = 0; i < 20; i++) {
+              await new Promise((ok) => setTimeout(ok, 500));
+              const s = await (await fetch('/api/pedidos/' + d.id)).json();
+              if (s.pedido.estado !== 'EN_COLA') {
+                el('estado').textContent = 'Pedido ' + d.id.slice(0, 8) + ': ' + s.pedido.estado +
+                  (s.pedido.total ? ' por ' + soles(s.pedido.total) : '') + ' (procesado por ' + s.pedido.procesado_por + ')';
+                cargar();
+                return;
+              }
+            }
+            el('estado').textContent = 'Pedido ' + d.id.slice(0, 8) + ' sigue en cola: los workers estan ocupados o detenidos.';
+          } catch (e) { el('estado').textContent = e.message; }
+        }
+
+        el('ant').onclick = () => { if (pagina > 1) { pagina--; cargar(); } };
+        el('sig').onclick = () => { if (pagina < 17) { pagina++; cargar(); } };
+        cargar();
+        setInterval(cargar, 10000);
+      </script>
+    </body>
+    </html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+  namespace: tienda
+  labels: {app: gateway}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: gateway}
+  template:
+    metadata:
+      labels: {app: gateway}
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: gateway}
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - {name: http, containerPort: 8080}
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {cpu: 500m, memory: 96Mi}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+          volumeMounts:
+            - {name: config, mountPath: /etc/nginx/conf.d/default.conf, subPath: default.conf}
+            - {name: config, mountPath: /usr/share/nginx/html/index.html, subPath: index.html}
+      volumes:
+        - name: config
+          configMap: {name: gateway-config}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+  namespace: tienda
+  labels: {app: gateway}
+spec:
+  type: NodePort
+  selector: {app: gateway}
+  ports:
+    - {name: http, port: 80, targetPort: http, nodePort: 30080}

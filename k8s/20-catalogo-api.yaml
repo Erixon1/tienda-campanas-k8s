@@ -1,0 +1,70 @@
+# Servicio 1: catalogo-api (listado y ficha de productos; el que mas escala en campana).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalogo-api
+  namespace: tienda
+  labels: {app: catalogo-api}
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: catalogo-api}
+  template:
+    metadata:
+      labels: {app: catalogo-api}
+    spec:
+      # Replicas repartidas entre nodos: la caida de un nodo no deja sin servicio.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: catalogo-api}
+      # Si el nodo deja de responder, el Pod se reprograma a los 30 s (por defecto son 300 s).
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: catalogo-api
+          image: tienda/catalogo-api:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: http, containerPort: 8000}
+          envFrom:
+            - configMapRef: {name: tienda-config}
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef: {name: tienda-secret, key: DATABASE_URL}
+          resources:
+            requests: {cpu: 100m, memory: 96Mi}
+            limits: {cpu: 500m, memory: 192Mi}
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalogo-api
+  namespace: tienda
+  labels: {app: catalogo-api}
+spec:
+  selector: {app: catalogo-api}
+  ports:
+    - {name: http, port: 8000, targetPort: http}

@@ -1,0 +1,16 @@
+# Cluster local de 3 nodos (1 plano de control + 2 workers).
+# Los puertos NodePort se publican en localhost para acceder sin port-forward.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: tienda
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080   # gateway (aplicacion)
+        hostPort: 8080
+      - containerPort: 30030   # Grafana
+        hostPort: 3000
+      - containerPort: 30090   # Prometheus
+        hostPort: 9090
+  - role: worker
+  - role: worker
