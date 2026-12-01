@@ -1,0 +1,6 @@
+bash pruebas/oferta-relampago.sh | tee evidencias/13-oferta-relampago/13-oferta-relampago.txt
+Stock inicial del producto 3: 50
+200 pedidos enviados; esperando a que la cola se vacie...
+CONFIRMADO|50
+RECHAZADO_SIN_STOCK|150
+Stock final: 0

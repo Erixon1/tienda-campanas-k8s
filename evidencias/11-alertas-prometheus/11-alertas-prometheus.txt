@@ -1,0 +1,2 @@
+kubectl -n tienda scale deployment/worker --replicas=0
+deployment.apps/worker scaled

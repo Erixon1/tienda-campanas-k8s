@@ -1,0 +1,109 @@
+Nodo a apagar: tienda-worker
+NAME                                 READY   STATUS      RESTARTS   AGE     IP            NODE             NOMINATED NODE   READINESS GATES
+carga-k6-r7n7v                       0/1     Completed   0          44m     10.244.2.18   tienda-worker    <none>           <none>
+catalogo-api-7cf6498958-9l748        1/1     Running     0          5m29s   10.244.1.18   tienda-worker2   <none>           <none>
+catalogo-api-7cf6498958-vqqt7        1/1     Running     0          5h38m   10.244.2.8    tienda-worker    <none>           <none>
+gateway-5b78bc6d89-72qnt             1/1     Running     0          5h38m   10.244.1.9    tienda-worker2   <none>           <none>
+gateway-5b78bc6d89-gpn4r             1/1     Running     0          5h38m   10.244.2.12   tienda-worker    <none>           <none>
+pedidos-api-55d494bffd-l8w6x         1/1     Running     0          5h38m   10.244.1.7    tienda-worker2   <none>           <none>
+pedidos-api-55d494bffd-s4mt6         1/1     Running     0          5h38m   10.244.2.9    tienda-worker    <none>           <none>
+postgres-0                           1/1     Running     0          5h38m   10.244.1.10   tienda-worker2   <none>           <none>
+redis-5db465b8c5-cjtpv               1/1     Running     0          5h38m   10.244.1.11   tienda-worker2   <none>           <none>
+simulador-compras-7b4d946d85-ql8qt   1/1     Running     0          5h9m    10.244.2.13   tienda-worker    <none>           <none>
+worker-547d5f49fc-2m5vq              1/1     Running     0          5h38m   10.244.2.10   tienda-worker    <none>           <none>
+worker-547d5f49fc-vk6tc              1/1     Running     0          5h38m   10.244.1.8    tienda-worker2   <none>           <none>
+  4s  HTTP 000000  nodo=Ready  catalogo-api disponibles=2
+  7s  HTTP 200  nodo=Ready  catalogo-api disponibles=2
+  9s  HTTP 200  nodo=Ready  catalogo-api disponibles=2
+ 14s  HTTP 000000  nodo=Ready  catalogo-api disponibles=2
+ 18s  HTTP 000000  nodo=Ready  catalogo-api disponibles=2
+ 23s  HTTP 000000  nodo=Ready  catalogo-api disponibles=2
+ 27s  HTTP 000000  nodo=Ready  catalogo-api disponibles=2
+ 32s  HTTP 000000  nodo=Ready  catalogo-api disponibles=2
+ 36s  HTTP 000000  nodo=Ready  catalogo-api disponibles=2
+ 40s  HTTP 000000  nodo=Ready  catalogo-api disponibles=2
+ 45s  HTTP 000000  nodo=Ready  catalogo-api disponibles=2
+ 49s  HTTP 000000  nodo=NotReady  catalogo-api disponibles=1
+ 54s  HTTP 000000  nodo=NotReady  catalogo-api disponibles=1
+ 58s  HTTP 000000  nodo=NotReady  catalogo-api disponibles=1
+ 63s  HTTP 000000  nodo=NotReady  catalogo-api disponibles=1
+ 67s  HTTP 000000  nodo=NotReady  catalogo-api disponibles=1
+ 72s  HTTP 000000  nodo=NotReady  catalogo-api disponibles=1
+ 76s  HTTP 000000  nodo=NotReady  catalogo-api disponibles=1
+ 81s  HTTP 000000  nodo=NotReady  catalogo-api disponibles=1
+ 83s  HTTP 200  nodo=NotReady  catalogo-api disponibles=1
+ 86s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+ 89s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+ 92s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+ 94s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+ 97s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+100s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+102s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+105s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+108s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+110s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+113s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+116s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+118s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+121s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+124s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+126s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+129s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+131s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+134s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+137s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+139s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+142s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+145s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+147s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+150s  HTTP 200  nodo=NotReady  catalogo-api disponibles=2
+
+Consultas correctas: 28, fallidas: 17
+NAME                   STATUS     ROLES           AGE     VERSION
+tienda-control-plane   Ready      control-plane   5h51m   v1.35.0
+tienda-worker          NotReady   <none>          5h51m   v1.35.0
+tienda-worker2         Ready      <none>          5h51m   v1.35.0
+NAME                                 READY   STATUS        RESTARTS   AGE     IP            NODE             NOMINATED NODE   READINESS GATES
+carga-k6-r7n7v                       0/1     Completed     0          46m     10.244.2.18   tienda-worker    <none>           <none>
+catalogo-api-7cf6498958-9l748        1/1     Running       0          8m1s    10.244.1.18   tienda-worker2   <none>           <none>
+catalogo-api-7cf6498958-vqqt7        1/1     Terminating   0          5h41m   10.244.2.8    tienda-worker    <none>           <none>
+catalogo-api-7cf6498958-zbwdw        1/1     Running       0          75s     10.244.1.20   tienda-worker2   <none>           <none>
+gateway-5b78bc6d89-72qnt             1/1     Running       0          5h41m   10.244.1.9    tienda-worker2   <none>           <none>
+gateway-5b78bc6d89-gpn4r             1/1     Terminating   0          5h41m   10.244.2.12   tienda-worker    <none>           <none>
+gateway-5b78bc6d89-x52wf             1/1     Running       0          75s     10.244.1.21   tienda-worker2   <none>           <none>
+pedidos-api-55d494bffd-l8w6x         1/1     Running       0          5h41m   10.244.1.7    tienda-worker2   <none>           <none>
+pedidos-api-55d494bffd-rc9mt         1/1     Running       0          75s     10.244.1.22   tienda-worker2   <none>           <none>
+pedidos-api-55d494bffd-s4mt6         1/1     Terminating   0          5h41m   10.244.2.9    tienda-worker    <none>           <none>
+postgres-0                           1/1     Running       0          5h41m   10.244.1.10   tienda-worker2   <none>           <none>
+redis-5db465b8c5-cjtpv               1/1     Running       0          5h41m   10.244.1.11   tienda-worker2   <none>           <none>
+simulador-compras-7b4d946d85-ql8qt   1/1     Running       0          5h11m   10.244.2.13   tienda-worker    <none>           <none>
+worker-547d5f49fc-2m5vq              1/1     Terminating   0          5h41m   10.244.2.10   tienda-worker    <none>           <none>
+worker-547d5f49fc-jpwhr              1/1     Running       0          75s     10.244.1.19   tienda-worker2   <none>           <none>
+worker-547d5f49fc-vk6tc              1/1     Running       0          5h41m   10.244.1.8    tienda-worker2   <none>           <none>
+
+Para restaurar el nodo: docker start tienda-worker
+
+kubectl get nodes
+NAME                   STATUS     ROLES           AGE    VERSION
+tienda-control-plane   Ready      control-plane   6h2m   v1.35.0
+tienda-worker          NotReady   <none>          6h2m   v1.35.0
+tienda-worker2         Ready      <none>          6h2m   v1.35.0
+
+kubectl -n tienda get pod -o wide
+NAME                                 READY   STATUS        RESTARTS   AGE     IP            NODE             NOMINATED NODE   READINESS GATES
+catalogo-api-7cf6498958-9l748        1/1     Running       0          19m     10.244.1.18   tienda-worker2   <none>           <none>
+catalogo-api-7cf6498958-vqqt7        1/1     Terminating   0          5h52m   10.244.2.8    tienda-worker    <none>           <none>
+catalogo-api-7cf6498958-zbwdw        1/1     Running       0          12m     10.244.1.20   tienda-worker2   <none>           <none>
+gateway-5b78bc6d89-72qnt             1/1     Running       0          5h52m   10.244.1.9    tienda-worker2   <none>           <none>
+gateway-5b78bc6d89-gpn4r             1/1     Terminating   0          5h52m   10.244.2.12   tienda-worker    <none>           <none>
+gateway-5b78bc6d89-x52wf             1/1     Running       0          12m     10.244.1.21   tienda-worker2   <none>           <none>
+pedidos-api-55d494bffd-l8w6x         1/1     Running       0          5h52m   10.244.1.7    tienda-worker2   <none>           <none>
+pedidos-api-55d494bffd-rc9mt         1/1     Running       0          12m     10.244.1.22   tienda-worker2   <none>           <none>
+pedidos-api-55d494bffd-s4mt6         1/1     Terminating   0          5h52m   10.244.2.9    tienda-worker    <none>           <none>
+postgres-0                           1/1     Running       0          5h52m   10.244.1.10   tienda-worker2   <none>           <none>
+redis-5db465b8c5-cjtpv               1/1     Running       0          5h52m   10.244.1.11   tienda-worker2   <none>           <none>
+simulador-compras-7b4d946d85-4k6gl   1/1     Running       0          7m52s   10.244.1.23   tienda-worker2   <none>           <none>
+simulador-compras-7b4d946d85-ql8qt   1/1     Terminating   0          5h23m   10.244.2.13   tienda-worker    <none>           <none>
+worker-547d5f49fc-2m5vq              1/1     Terminating   0          5h52m   10.244.2.10   tienda-worker    <none>           <none>
+worker-547d5f49fc-jpwhr              1/1     Running       0          12m     10.244.1.19   tienda-worker2   <none>           <none>
+worker-547d5f49fc-vk6tc              1/1     Running       0          5h52m   10.244.1.8    tienda-worker2   <none>           <none>

@@ -1,0 +1,18 @@
+bash pruebas/falla-pod.sh | tee evidencias/08-falla-pod/08-falla-pod.txt
+Replicas deseadas: 2. Pod a eliminar: catalogo-api-7cf6498958-85gk6
+NAME                            READY   STATUS    RESTARTS   AGE     IP           NODE             NOMINATED NODE   READINESS GATES
+catalogo-api-7cf6498958-85gk6   1/1     Running   0          5h33m   10.244.1.5   tienda-worker2   <none>           <none>
+catalogo-api-7cf6498958-vqqt7   1/1     Running   0          5h33m   10.244.2.8   tienda-worker    <none>           <none>
+pod "catalogo-api-7cf6498958-85gk6" deleted from tienda namespace
+  1s  HTTP 200  disponibles=1/2
+  2s  HTTP 200  disponibles=1/2
+  3s  HTTP 200  disponibles=1/2
+  4s  HTTP 200  disponibles=1/2
+  6s  HTTP 200  disponibles=1/2
+  7s  HTTP 200  disponibles=1/2
+  8s  HTTP 200  disponibles=2/2
+
+Recuperacion completa en 8 s. Consultas correctas: 7, fallidas: 0
+NAME                            READY   STATUS    RESTARTS   AGE     IP            NODE             NOMINATED NODE   READINESS GATES
+catalogo-api-7cf6498958-9l748   1/1     Running   0          8s      10.244.1.18   tienda-worker2   <none>           <none>
+catalogo-api-7cf6498958-vqqt7   1/1     Running   0          5h33m   10.244.2.8    tienda-worker    <none>           <none>
