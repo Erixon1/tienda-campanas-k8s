@@ -33,7 +33,7 @@ Cliente ──► gateway (NodePort 30080)
 ```
 kind/cluster.yaml        Clúster local de 3 nodos con puertos publicados
 services/                Código y Dockerfile de los 3 servicios
-db/esquema.sql           Esquema y 200 productos de prueba
+db/esquema.sql           Esquema y 48 productos de prueba (fotos del catálogo de DummyJSON)
 k8s/                     Manifiestos de la aplicación (se aplican en orden numérico)
 monitoring/              Valores de Helm, ServiceMonitor, alertas y panel de Grafana
 pruebas/                 Prueba de carga (k6), pruebas de falla y de consistencia de stock

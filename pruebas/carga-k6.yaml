@@ -31,11 +31,11 @@ data:
 
     export default function () {
       // Navegacion: listado y ficha de producto (la mayor parte del trafico).
-      const pagina = Math.floor(Math.random() * 5) + 1;
+      const pagina = Math.floor(Math.random() * 4) + 1;
       const lista = http.get(`${BASE}/api/productos?pagina=${pagina}`, { tags: { name: 'listado' } });
       check(lista, { 'listado 200': (x) => x.status === 200 });
 
-      const producto = Math.floor(Math.random() * 200) + 1;
+      const producto = Math.floor(Math.random() * 48) + 1;
       const ficha = http.get(`${BASE}/api/productos/${producto}`, { tags: { name: 'ficha' } });
       check(ficha, { 'ficha 200': (x) => x.status === 200 });
 

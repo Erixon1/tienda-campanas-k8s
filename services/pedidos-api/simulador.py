@@ -11,6 +11,7 @@ import urllib.error
 import urllib.request
 
 BASE = os.getenv("BASE_URL", "http://gateway")
+TOTAL_PRODUCTOS = int(os.getenv("TOTAL_PRODUCTOS", "48"))
 VISITAS_POR_SEGUNDO = float(os.getenv("VISITAS_POR_SEGUNDO", "5"))
 PROBABILIDAD_COMPRA = float(os.getenv("PROBABILIDAD_COMPRA", "0.05"))
 
@@ -29,9 +30,9 @@ def main() -> None:
     errores = 0
     while True:
         inicio = time.time()
-        producto = random.randint(1, 200)
+        producto = random.randint(1, TOTAL_PRODUCTOS)
         try:
-            pedir(f"/api/productos?pagina={random.randint(1, 5)}")
+            pedir(f"/api/productos?pagina={random.randint(1, 4)}")
             pedir(f"/api/productos/{producto}")
             if random.random() < PROBABILIDAD_COMPRA:
                 pedir("/api/pedidos", {"cliente": f"cliente-{random.randint(1, 5000)}",

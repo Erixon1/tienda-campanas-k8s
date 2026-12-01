@@ -119,23 +119,28 @@ def con_cache(clave: str, consultar):
 
 
 @app.get("/api/productos")
-def listar_productos(categoria: str | None = None, pagina: int = 1):
+def listar_productos(categoria: str | None = None, pagina: int = 1, q: str | None = None):
     pagina = max(1, min(pagina, 500))
+    q = (q or "").strip()[:60] or None
+    patron = f"%{q}%" if q else None
 
     def consultar():
         with cursor() as cur:
             cur.execute(
-                """SELECT id, nombre, categoria, precio::float AS precio, stock,
-                          en_oferta, round(precio * (1 - descuento / 100.0), 2)::float AS precio_final
+                """SELECT id, nombre, marca, categoria, imagen, precio::float AS precio, stock,
+                          en_oferta, descuento,
+                          round(precio * (1 - descuento / 100.0), 2)::float AS precio_final
                    FROM productos
                    WHERE (%s::text IS NULL OR categoria = %s)
+                     AND (%s::text IS NULL OR nombre ILIKE %s OR marca ILIKE %s)
                    ORDER BY en_oferta DESC, id
                    LIMIT 12 OFFSET %s""",
-                (categoria, categoria, (pagina - 1) * 12),
+                (categoria, categoria, patron, patron, patron, (pagina - 1) * 12),
             )
             return [dict(f) for f in cur.fetchall()]
 
-    productos = con_cache(f"catalogo:{categoria or 'todas'}:{pagina}", consultar)
+    clave = f"catalogo:{categoria or 'todas'}:{(q or '').lower()}:{pagina}"
+    productos = con_cache(clave, consultar)
     return {"pagina": pagina, "productos": productos, "atendido_por": POD}
 
 
@@ -144,7 +149,7 @@ def ver_producto(producto_id: int):
     def consultar():
         with cursor() as cur:
             cur.execute(
-                """SELECT id, nombre, categoria, descripcion, precio::float AS precio, stock,
+                """SELECT id, nombre, marca, categoria, descripcion, imagen, precio::float AS precio, stock,
                           en_oferta, descuento,
                           round(precio * (1 - descuento / 100.0), 2)::float AS precio_final
                    FROM productos WHERE id = %s""",
